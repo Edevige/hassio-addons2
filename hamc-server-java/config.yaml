@@ -1,6 +1,6 @@
 name: HAMC Server Java
 description: Host a Java Minecraft server on Home Assistant
-version: 1.2.2.4
+version: 1.2.2.5
 #image: itzg/minecraft-server:java21
 slug: hamc
 init: false
@@ -82,4 +82,5 @@ environment:
   MODPACK_PLATFORM: AUTO_CURSEFORGE
 #  CF_SLUG: all-the-mods-8
   CF_PAGE_URL: https://www.curseforge.com/minecraft/modpacks/all-the-mods-8
+  JAVA_VERSION=17
   JVM_OPTS: "-XX:+UseG1GC -XX:+UnlockExperimentalVMOptions -XX:MaxGCPauseMillis=100 -XX:+DisableExplicitGC -XX:+AlwaysPreTouch"
