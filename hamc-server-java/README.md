@@ -1,4 +1,4 @@
-# HAMC Server (Java)
+# Edvige Variation of HAMC Server (Java)
 
 This add-on allows for hosting a Minecraft Java server using Home Assistant. Based on the Minecraft server docker by [itzg](https://github.com/itzg/docker-minecraft-server).
 
