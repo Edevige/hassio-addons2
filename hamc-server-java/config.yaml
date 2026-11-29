@@ -80,5 +80,6 @@ environment:
 #  MODRINTH_PROJECTS: "emi"
 #  MODRINTH_DOWNLOAD_DEPENDENCIES: "required"
   MODPACK_PLATFORM: AUTO_CURSEFORGE
-  CF_SLUG: all-the-mods-8
+#  CF_SLUG: all-the-mods-8
+  CF_PAGE_URL: https://www.curseforge.com/minecraft/modpacks/all-the-mods-8
   JVM_OPTS: "-XX:+UseG1GC -XX:+UnlockExperimentalVMOptions -XX:MaxGCPauseMillis=100 -XX:+DisableExplicitGC -XX:+AlwaysPreTouch"
