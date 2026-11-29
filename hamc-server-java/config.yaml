@@ -75,8 +75,10 @@ map:
     path: /data
 environment:
   EULA: "TRUE"
-  MODRINTH_MODPACK: prominence-2-fabric
-  MODRINTH_LOADER: fabric
-  MODRINTH_PROJECTS: "emi"
-  MODRINTH_DOWNLOAD_DEPENDENCIES: "required"
+#  MODRINTH_MODPACK: prominence-2-fabric
+#  MODRINTH_LOADER: fabric
+#  MODRINTH_PROJECTS: "emi"
+#  MODRINTH_DOWNLOAD_DEPENDENCIES: "required"
+  MODPACK_PLATFORM: AUTO_CURSEFORGE
+  CF_SLUG: all-the-mods-8
   JVM_OPTS: "-XX:+UseG1GC -XX:+UnlockExperimentalVMOptions -XX:MaxGCPauseMillis=100 -XX:+DisableExplicitGC -XX:+AlwaysPreTouch"
