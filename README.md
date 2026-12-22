@@ -13,3 +13,5 @@ My custom Home Assistant add-ons. Templates thanks to [alexbelgium](https://gith
 - [HAMC-server-java](hamc-server-java/): Minecraft (java) server.
 
 - [MS-rewards](msrewards/): Automated Microsoft Rewards point collection.
+
+- [OpenMausBot](openmausbot/): Self-hosted OpenMausBot AI agent team server.

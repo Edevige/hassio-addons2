@@ -1,0 +1,164 @@
+name: OpenMausBot
+description: Self-hosted OpenMausBot AI agent team server with full settings, custom ports, and config import
+version: "0.1.213"
+slug: openmausbot
+url: https://github.com/Edevige/hassio-addons2/tree/main/openmausbot
+arch:
+  - amd64
+  - aarch64
+init: false
+startup: application
+boot: auto
+ingress: false
+panel_icon: mdi:robot-outline
+webui: "[PROTO:ssl]://[HOST]:[PORT:8080]"
+backup_exclude:
+  - "*/.openmausbot/cache/*"
+  - "*/.npm/*"
+  - "*/home/.npm/*"
+map:
+  - addon_config:rw
+  - share:rw
+  - media:rw
+  - ssl:ro
+ports:
+  8080/tcp: 8080
+  8801/tcp: null
+  8799/tcp: null
+ports_description:
+  8080/tcp: Web UI, API & Webhooks reverse proxy (Nginx edge)
+  8801/tcp: Dedicated webhook-only port (opt-in; exposes only /hooks/* and /health, e.g. map to 8800)
+  8799/tcp: Direct harness port (opt-in; private LAN only when lan_access is enabled)
+options:
+  internal_port: 8799
+  webhook_port: 8800
+  server_name: homeassistant-openmausbot
+  lan_access: false
+  ssl: false
+  certfile: fullchain.pem
+  keyfile: privkey.pem
+  allow_platform_admin: false
+  pairing_mode: first_start
+  pairing_label: Home Assistant
+  pairing_phone: none
+  pairing_ttl: 15m
+  phone_relay: false
+  loopback_trust: owner
+  bot_box: default
+  safety_floor: false
+  import_config_mode: merge
+  run_doctor_on_start: off
+  usage_cap_stops: default
+  loop_guard: false
+  update_channel: stable
+  quota_switch: true
+  ai_checks: true
+  off_the_grid: false
+  telemetry: true
+  daily_checkin: true
+  disable_announcements: false
+  disable_model_manifest_fetch: false
+  agents_tool_bridge: default
+  acp_plan_lines: default
+  phone_push: default
+  env_vars: []
+schema:
+  # Ports & Networking
+  internal_port: int(1024,65535)
+  webhook_port: int(1024,65535)
+  server_name: str
+  public_url: str?
+  webhook_public_url: str?
+  public_ipv4: str?
+  lan_access: bool
+  https_host: str?
+  trusted_proxy_cidrs: str?
+  ssl: bool
+  certfile: str
+  keyfile: str
+  allow_platform_admin: bool
+  # Pairing & Authentication
+  pairing_mode: list(first_start|always|off)
+  pairing_label: str
+  pairing_phone: list(none|ios|android)
+  pairing_ttl: str
+  signin_emails: str?
+  signin_member_emails: str?
+  signin_smtp_url: password?
+  signin_smtp_from: str?
+  phone_relay: bool
+  loopback_trust: list(owner|service)
+  slack_relay_token: password?
+  installation_credential: password?
+  license_key: password?
+  # Security & Sandbox
+  bot_box: list(default|on|off|required)
+  safety_floor: bool
+  # Engines & Workspace Provider API Keys
+  engines: str?
+  anthropic_api_key: password?
+  anthropic_api_url: str?
+  openai_api_key: password?
+  openrouter_api_key: password?
+  gemini_api_key: password?
+  groq_api_key: password?
+  deepseek_api_key: password?
+  minimax_api_key: password?
+  meta_api_key: password?
+  # Import Settings & Maintenance
+  import_env_file: str?
+  import_config_json: str?
+  import_config_mode: list(merge|replace|if_missing)
+  import_license_file: str?
+  import_team_file: str?
+  run_doctor_on_start: list(off|check|fix)
+  # Workspace Limits, Usage Caps & Concurrency
+  max_workspace_bots: int(100,10000)?
+  attachments_max_bytes: int(1048576,)?
+  bot_memory_max_mb: str?
+  turns_max_running: int(1,)?
+  browser_max_running: int(1,)?
+  session_idle_ms: int(60000,)?
+  decision_retention_days: int(1,3650)?
+  usage_cap_daily_usd: float(0,)?
+  usage_cap_monthly_usd: float(0,)?
+  usage_cap_daily_tokens: int(0,)?
+  usage_cap_monthly_tokens: int(0,)?
+  usage_cap_stops: list(default|unattended|everything)
+  # Loop Guard, Timeouts & Unattended Routine Guardrails
+  loop_guard: bool
+  loop_guard_stop_at: int(2,1000)?
+  loop_guard_unattended_stop_at: str?
+  turn_stall_ms: int(60000,)?
+  tool_stall_ms: int(60000,)?
+  routine_run_limit_hours: int(1,24)?
+  routine_goal_run_limit_hours: int(1,24)?
+  routine_failures_before_spacing: int(1,)?
+  routine_failure_spacing_ms: int(60000,)?
+  routine_failure_spacing_max_ms: int(60000,)?
+  startup_routine_gap_ms: int(0,)?
+  unattended_turn_max_ms: str?
+  unattended_turn_max_requests: str?
+  unattended_turn_max_denials: str?
+  handoff_max_failures: int(1,)?
+  handoff_max_turns: int(1,)?
+  chief_incident_turns_per_hour: int(1,)?
+  # Privacy, Updates & Feature Switches
+  update_channel: list(stable|newest)
+  quota_switch: bool
+  ai_checks: bool
+  off_the_grid: bool
+  telemetry: bool
+  daily_checkin: bool
+  disable_announcements: bool
+  disable_model_manifest_fetch: bool
+  agents_tool_bridge: list(default|on|off)
+  acp_plan_lines: list(default|on|off)
+  phone_push: list(default|on|off)
+  # System & Custom Env Vars
+  TZ: str?
+  PUID: int?
+  PGID: int?
+  env_vars:
+    - name: match(^[A-Za-z_][A-Za-z0-9_]*$)
+      value: str?

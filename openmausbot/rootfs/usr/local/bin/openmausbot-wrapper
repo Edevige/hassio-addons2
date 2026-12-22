@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [ -r /run/openmausbot-env/cli.env ]; then
+    # shellcheck disable=SC1091
+    . /run/openmausbot-env/cli.env
+fi
+
+export HOME="${HOME:-/config/home}"
+export OMB_DATA_DIR="${OMB_DATA_DIR:-/config/.openmausbot}"
+
+exec node /app/dist-server/openmausbot.js "$@"

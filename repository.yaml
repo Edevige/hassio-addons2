@@ -5,4 +5,5 @@ maintainer: "Edevige"
 
 addons:
   - hamc-server-java
+  - openmausbot
 

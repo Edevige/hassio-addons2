@@ -1,0 +1,211 @@
+#!/usr/bin/with-contenv bashio
+# shellcheck shell=bash
+set -euo pipefail
+
+# ==============================================================================
+# OpenMausBot service launcher
+# Runs non-root 'maus' under 'tini -s' to reap orphaned browser/agent processes
+# and cleanly forward SIGTERM/SIGINT for SQLite flush.
+# ==============================================================================
+
+opt_has_value() {
+    local key="$1"
+    local val=""
+    if bashio::config.has_value "$key" 2>/dev/null; then
+        val="$(bashio::config "$key" 2>/dev/null || true)"
+        [[ -n "$val" && "$val" != "null" ]]
+    else
+        return 1
+    fi
+}
+
+opt_get() {
+    local key="$1"
+    bashio::config "$key" 2>/dev/null || true
+}
+
+# Read HA options BEFORE unsetting Supervisor / raw secret env vars
+POST_PAIR_MODE="first_start"
+if opt_has_value "pairing_mode"; then POST_PAIR_MODE="$(opt_get "pairing_mode")"; fi
+POST_PAIR_LABEL="Home Assistant"
+if opt_has_value "pairing_label"; then POST_PAIR_LABEL="$(opt_get "pairing_label")"; fi
+POST_PAIR_PHONE="none"
+if opt_has_value "pairing_phone"; then POST_PAIR_PHONE="$(opt_get "pairing_phone")"; fi
+POST_PAIR_TTL="15m"
+if opt_has_value "pairing_ttl"; then POST_PAIR_TTL="$(opt_get "pairing_ttl")"; fi
+if [[ ! "$POST_PAIR_TTL" =~ ^[0-9]+(s|m|h)$ ]]; then
+    bashio::log.warning "Invalid pairing_ttl '${POST_PAIR_TTL}'; falling back to '15m'."
+    POST_PAIR_TTL="15m"
+fi
+POST_TEAM_FILE=""
+if opt_has_value "import_team_file"; then POST_TEAM_FILE="$(opt_get "import_team_file")"; fi
+POST_TRUST="owner"
+if opt_has_value "loopback_trust"; then POST_TRUST="$(opt_get "loopback_trust")"; fi
+
+# Read non-secret port and public URL from root-owned cli.env
+POST_PORT="8799"
+POST_PUBLIC_URL=""
+if [[ -r /run/openmausbot-env/cli.env ]]; then
+    POST_PORT="$(bash -c '. /run/openmausbot-env/cli.env; printf "%s" "${OMB_PORT:-8799}"')"
+    POST_PUBLIC_URL="$(bash -c '. /run/openmausbot-env/cli.env; printf "%s" "${OMB_PUBLIC_URL:-}"')"
+fi
+
+# Prepare private socket directory for maus (0700, sockets only)
+mkdir -p /run/openmausbot
+rm -f /run/openmausbot/http.sock /run/openmausbot/hooks.sock
+chown maus:maus /run/openmausbot
+chmod 0700 /run/openmausbot
+
+# ------------------------------------------------------------------------------
+# Post-start tasks run completely as non-root 'maus' with a clean environment
+# ------------------------------------------------------------------------------
+/usr/sbin/gosu maus /usr/bin/env -i \
+    PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
+    HOME="/config/home" \
+    USER="maus" \
+    OMB_DATA_DIR="/config/.openmausbot" \
+    POST_PAIR_MODE="$POST_PAIR_MODE" \
+    POST_PAIR_LABEL="$POST_PAIR_LABEL" \
+    POST_PAIR_PHONE="$POST_PAIR_PHONE" \
+    POST_PAIR_TTL="$POST_PAIR_TTL" \
+    POST_TEAM_FILE="$POST_TEAM_FILE" \
+    POST_PUBLIC_URL="$POST_PUBLIC_URL" \
+    POST_PORT="$POST_PORT" \
+    POST_TRUST="$POST_TRUST" \
+    bash -c '
+        set +e
+        umask 077
+
+        validate_import_path() {
+            local raw="$1"
+            local resolved=""
+            resolved="$(realpath -m -- "$raw")"
+            case "$resolved" in
+                /config|/config/*|/share|/share/*|/media|/media/*)
+                    printf "%s" "$resolved"
+                    return 0
+                    ;;
+                *)
+                    return 1
+                    ;;
+            esac
+        }
+
+        ready=false
+        for _ in $(seq 1 90); do
+            if curl -sf --max-time 2 "http://127.0.0.1:${POST_PORT}/api/health" 2>/dev/null | grep -q openmausbot; then
+                ready=true
+                break
+            fi
+            sleep 1
+        done
+
+        if [[ "$ready" != "true" ]]; then
+            echo "WARNING: Post-start tasks skipped: OpenMausBot did not become healthy within 90s."
+            exit 0
+        fi
+
+        # Optional team package import (idempotent via atomic SHA-256 marker)
+        if [[ -n "$POST_TEAM_FILE" ]]; then
+            if resolved_team="$(validate_import_path "$POST_TEAM_FILE")"; then
+                if [[ ! -f "$resolved_team" ]]; then
+                    echo "WARNING: import_team_file not found or not a regular file: ${resolved_team}"
+                elif [[ "$POST_TRUST" == "service" ]]; then
+                    echo "WARNING: import_team_file skipped under loopback_trust=service (requires authenticated token)."
+                else
+                    team_marker="/config/.openmausbot/.imported-team.sha256"
+                    if [[ -L "$team_marker" ]]; then
+                        echo "WARNING: Refusing to update team marker: ${team_marker} is a symlink."
+                    else
+                        team_sha="$(sha256sum "$resolved_team" | awk "{print \$1}")"
+                        prev_sha=""
+                        [[ -f "$team_marker" ]] && prev_sha="$(tr -d "[:space:]" < "$team_marker")"
+                        if [[ "$team_sha" == "$prev_sha" ]]; then
+                            echo "import_team_file unchanged (SHA-256 matches last import); skipping."
+                        else
+                            echo "Applying team package from ${resolved_team}..."
+                            if openmausbot team apply "$resolved_team"; then
+                                tmp_marker="$(mktemp "/config/.openmausbot/.imported-team.sha256.tmp.XXXXXX")"
+                                printf "%s\n" "$team_sha" > "$tmp_marker"
+                                chmod 600 "$tmp_marker"
+                                mv "$tmp_marker" "$team_marker"
+                                echo "Team package applied successfully."
+                            else
+                                echo "WARNING: openmausbot team apply failed (exit $?)."
+                            fi
+                        fi
+                    fi
+                fi
+            else
+                echo "WARNING: import_team_file '\''${POST_TEAM_FILE}'\'' rejected: must be inside /config, /share, or /media."
+            fi
+        fi
+
+        # Auto-pairing code output
+        if [[ "$POST_PAIR_MODE" == "off" ]]; then
+            exit 0
+        fi
+
+        if [[ "$POST_TRUST" == "service" ]]; then
+            echo "Auto-pairing skipped because loopback_trust=service. Use email sign-in or pair as an admin from Settings."
+            exit 0
+        fi
+
+        should_pair=false
+        if [[ "$POST_PAIR_MODE" == "always" ]]; then
+            should_pair=true
+        elif [[ "$POST_PAIR_MODE" == "first_start" ]]; then
+            sessions_file="/config/.openmausbot/sessions.json"
+            if [[ ! -f "$sessions_file" ]]; then
+                should_pair=true
+            else
+                sess_count="$(jq "if type == \"array\" then length elif (type == \"object\" and (.sessions | type == \"array\")) then (.sessions | length) else length end" "$sessions_file" 2>/dev/null || echo "0")"
+                if [[ ! "$sess_count" =~ ^[0-9]+$ ]] || (( sess_count == 0 )); then
+                    should_pair=true
+                fi
+            fi
+        fi
+
+        if [[ "$should_pair" == "true" ]]; then
+            pair_args=(pair --label "$POST_PAIR_LABEL" --ttl "$POST_PAIR_TTL")
+            if [[ "$POST_PAIR_PHONE" == "ios" || "$POST_PAIR_PHONE" == "android" ]]; then
+                pair_args+=(--phone "$POST_PAIR_PHONE")
+            fi
+            if [[ -n "$POST_PUBLIC_URL" ]]; then
+                pair_args+=(--public-url "$POST_PUBLIC_URL")
+            fi
+            echo "==========================================================="
+            echo "OpenMausBot pairing code (open link or paste in MausBot app):"
+            openmausbot "${pair_args[@]}" || echo "WARNING: openmausbot pair failed (exit $?)."
+            echo "==========================================================="
+        fi
+    ' </dev/null &
+
+# Strip Supervisor tokens and raw lowercase secret HA options before running OpenMausBot
+unset SUPERVISOR_TOKEN HASSIO_TOKEN \
+    signin_smtp_url slack_relay_token installation_credential license_key \
+    anthropic_api_key openai_api_key openrouter_api_key gemini_api_key \
+    groq_api_key deepseek_api_key minimax_api_key meta_api_key
+
+# Source root-owned runtime.env (0600) as final step before exec
+if [[ -r /run/openmausbot-env/runtime.env ]]; then
+    # shellcheck disable=SC1091
+    . /run/openmausbot-env/runtime.env
+fi
+
+# Locked container placement & sockets
+export HOME="/config/home"
+export USER="maus"
+export OMB_DATA_DIR="/config/.openmausbot"
+export OMB_STATIC_DIR="/app/dist"
+export OMB_DUCKDB_DIR="/app/duckdb"
+export OMB_SERVER_IMAGE="1"
+export OMB_TUNNEL_SOCKET="/run/openmausbot/http.sock"
+export OMB_WEBHOOK_SOCKET="/run/openmausbot/hooks.sock"
+export OMB_CLI_PREFIX="openmausbot"
+export AGENT_BROWSER_EXECUTABLE_PATH="/opt/openmausbot-browser/chrome"
+export NODE_ENV="production"
+
+bashio::log.info "Starting OpenMausBot server on 127.0.0.1:${OMB_PORT:-8799} (webhooks ${OMB_WEBHOOK_PORT:-8800})..."
+cd /app
+exec /usr/sbin/gosu maus /usr/bin/env HOME=/config/home USER=maus /usr/bin/tini -s -- /usr/local/bin/node /app/dist-server/server-launcher.js

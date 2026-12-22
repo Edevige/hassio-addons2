@@ -1,0 +1,30 @@
+#!/usr/bin/with-contenv bashio
+# shellcheck shell=bash
+set -euo pipefail
+
+if [[ -r /run/openmausbot-env/cli.env ]]; then
+    # shellcheck disable=SC1091
+    . /run/openmausbot-env/cli.env
+fi
+
+PORT="${OMB_PORT:-8799}"
+ready=false
+for _ in $(seq 1 120); do
+    if [[ -S /run/openmausbot/http.sock ]] && curl -sf --max-time 2 "http://127.0.0.1:${PORT}/api/health" 2>/dev/null | grep -q openmausbot; then
+        ready=true
+        break
+    fi
+    sleep 1
+done
+
+if [[ "$ready" != "true" ]]; then
+    bashio::log.warning "OpenMausBot did not answer within 120s. Starting Nginx anyway."
+fi
+
+if [[ ! -f /etc/nginx/servers/openmausbot.conf ]]; then
+    bashio::log.fatal "Nginx config /etc/nginx/servers/openmausbot.conf is missing (30-nginx_config.sh likely failed). Refusing to start Nginx."
+    exit 0
+fi
+
+bashio::log.info "Starting Nginx edge proxy (ports 8080, 8801)..."
+exec nginx

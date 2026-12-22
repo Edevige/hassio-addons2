@@ -1,0 +1,269 @@
+configuration:
+  internal_port:
+    name: Internal Harness Port
+    description: Internal loopback port for OpenMausBot (OMB_PORT). Must not be 8080, 8801, or equal to webhook_port.
+  webhook_port:
+    name: Internal Webhook Port
+    description: Internal loopback port for the webhook receiver (OMB_WEBHOOK_PORT). Must not be 8080, 8801, or equal to internal_port.
+  server_name:
+    name: Server Name
+    description: Friendly name displayed for this server in the desktop and mobile apps (OMB_SERVER_NAME).
+  public_url:
+    name: Public URL
+    description: External base URL used in pairing links (OMB_PUBLIC_URL), e.g. https://maus.example.com or http://192.168.1.20:8080.
+  webhook_public_url:
+    name: Webhook Public URL
+    description: External base URL printed for new webhooks (OMB_WEBHOOK_PUBLIC_URL). Defaults to Public URL if unset.
+  public_ipv4:
+    name: Public IPv4 Hint
+    description: Optional public IPv4 address of your HTTPS reverse proxy for DNS setup hints (OMB_PUBLIC_IPV4).
+  lan_access:
+    name: Enable LAN Access
+    description: Allow OpenMausBot to bind all IPv4 interfaces for private network access (OMB_LAN=1). Required only if exposing port 8799 directly.
+  https_host:
+    name: Trusted Proxy HTTPS Hostname
+    description: Exact hostname (without scheme or path) permitted to claim HTTPS via X-Forwarded-Proto from trusted_proxy_cidrs.
+  trusted_proxy_cidrs:
+    name: Trusted Proxy CIDRs
+    description: Space- or comma-separated IP/CIDR list of reverse proxies trusted for X-Forwarded-For and X-Forwarded-Proto. When empty, client forwarded headers are stripped.
+  ssl:
+    name: Enable SSL/TLS
+    description: Enable HTTPS on the built-in Nginx edge ports (8080 and 8801) using certificates from /ssl.
+  certfile:
+    name: SSL Certificate File
+    description: Certificate filename inside /ssl (used when SSL/TLS is enabled).
+  keyfile:
+    name: SSL Private Key File
+    description: Private key filename inside /ssl (used when SSL/TLS is enabled).
+  allow_platform_admin:
+    name: Allow Platform Admin Route
+    description: Allow /api/bots/:id/bot-api/platform through Nginx. Keep disabled unless explicitly required behind a private admin network.
+  pairing_mode:
+    name: Pairing Code Mode
+    description: When to print a one-time pairing code and link in the add-on log (first_start, always, or off).
+  pairing_label:
+    name: Pairing Device Label
+    description: Device label passed to openmausbot pair --label when auto-printing pairing codes.
+  pairing_phone:
+    name: Pairing Phone QR Mode
+    description: Optionally mint a chat-and-approvals-only phone pairing QR (none, ios, or android).
+  pairing_ttl:
+    name: Pairing Code TTL
+    description: Lifetime of auto-generated single-use pairing codes (e.g. 10m, 15m, 1h, 24h; default 15m).
+  signin_emails:
+    name: Email Sign-In Admins
+    description: Comma-separated email addresses or @domain entries allowed full admin sign-in via emailed code (OMB_SIGNIN_EMAILS). Leave empty to manage in Settings.
+  signin_member_emails:
+    name: Email Sign-In Members
+    description: Comma-separated email addresses or @domain entries allowed chat-and-approvals sign-in (OMB_SIGNIN_MEMBER_EMAILS). Leave empty to manage in Settings.
+  signin_smtp_url:
+    name: Email Sign-In SMTP URL
+    description: Custom SMTP URL (smtps:// or smtp://) for sending sign-in codes directly instead of using accounts.openmausbot.com (OMB_SIGNIN_SMTP_URL).
+  signin_smtp_from:
+    name: Email Sign-In SMTP From
+    description: Sender address for custom SMTP sign-in emails (OMB_SIGNIN_SMTP_FROM).
+  phone_relay:
+    name: Enable MausBot Phone Relay
+    description: Enable end-to-end encrypted phone pairing via MausBot Relay (OMB_PHONE_RELAY=1). Sign in first with openmausbot login --relay.
+  loopback_trust:
+    name: Loopback Trust Mode
+    description: Trust level for session-less loopback callers (owner for single-user self-hosted, service for multi-user/hardened deployments).
+  slack_relay_token:
+    name: Slack Relay Token
+    description: Optional secret token required in x-openmausbot-relay-token on Slack worker mutation routes under service trust (OMB_SLACK_RELAY_TOKEN).
+  installation_credential:
+    name: Installation Credential
+    description: Optional fleet/tunnel installation credential (OMB_INSTALLATION_CREDENTIAL).
+  license_key:
+    name: License Key
+    description: Optional OpenMausBot Server plan license key (OMB_LICENSE_KEY).
+  bot_box:
+    name: Bot Sandbox (bot-box)
+    description: Control bubblewrap sandbox behavior (default lets the server probe automatically; on, off, or required).
+  safety_floor:
+    name: Safety Floor
+    description: Block destructive shell commands (rm -rf /, mkfs, dd to disk, fork bomb) even under Full access (OMB_SAFETY_FLOOR=1).
+  engines:
+    name: Pre-Install Engine CLIs
+    description: Space- or comma-separated npm engine CLI packages to install persistently in /config/.openmausbot/tools/npm (e.g. @anthropic-ai/claude-code @openai/codex).
+  anthropic_api_key:
+    name: Anthropic API Key
+    description: Workspace Anthropic API key billed per token (OMB_ANTHROPIC_API_KEY).
+  anthropic_api_url:
+    name: Anthropic API URL
+    description: Optional custom Anthropic API base URL or proxy (OMB_ANTHROPIC_API_URL).
+  openai_api_key:
+    name: OpenAI API Key
+    description: Workspace OpenAI API key (OMB_OPENAI_API_KEY).
+  openrouter_api_key:
+    name: OpenRouter API Key
+    description: Workspace OpenRouter API key (OMB_OPENROUTER_API_KEY).
+  gemini_api_key:
+    name: Gemini API Key
+    description: Workspace Gemini API key (OMB_GEMINI_API_KEY).
+  groq_api_key:
+    name: Groq API Key
+    description: Workspace Groq API key (OMB_GROQ_API_KEY).
+  deepseek_api_key:
+    name: DeepSeek API Key
+    description: Workspace DeepSeek API key (OMB_DEEPSEEK_API_KEY).
+  minimax_api_key:
+    name: MiniMax API Key
+    description: Workspace MiniMax API key (OMB_MINIMAX_API_KEY).
+  meta_api_key:
+    name: Meta API Key
+    description: Workspace Meta API key (OMB_META_API_KEY).
+  import_env_file:
+    name: Import .env File Path
+    description: Path inside /config, /share, or /media to a .env file whose variables are imported on start (e.g. /share/openmausbot.env).
+  import_config_json:
+    name: Import config.json Path
+    description: Path inside /config, /share, or /media to an OpenMausBot config.json file to import into /config/.openmausbot/config.json.
+  import_config_mode:
+    name: config.json Import Mode
+    description: How to apply import_config_json when its SHA-256 changes (merge with existing, replace existing, or import only if_missing).
+  import_license_file:
+    name: Import License File Path
+    description: Path inside /config, /share, or /media to a license.key file to copy into /config/.openmausbot/license.key.
+  import_team_file:
+    name: Import Team Package Path
+    description: Path inside /config, /share, or /media to a team YAML/JSON file applied once after startup via openmausbot team apply.
+  run_doctor_on_start:
+    name: Run Doctor on Start
+    description: Optionally run openmausbot doctor --data (check only or fix safe issues) before starting the server.
+  max_workspace_bots:
+    name: Max Workspace Bots
+    description: Maximum bots allowed in this workspace, from 100 to 10000 (OMB_MAX_WORKSPACE_BOTS).
+  attachments_max_bytes:
+    name: Max Attachments Storage (bytes)
+    description: Total attachment folder cap in bytes before new uploads stop (OMB_ATTACHMENTS_MAX_BYTES; default 536870912 / 512 MB).
+  bot_memory_max_mb:
+    name: Per-Bot Memory Limit (MB)
+    description: Number of MB, auto (watch only), or off (OMB_BOT_MEMORY_MAX_MB).
+  turns_max_running:
+    name: Max Concurrent Turns
+    description: Override maximum simultaneously running bot turns (OMB_TURNS_MAX_RUNNING).
+  browser_max_running:
+    name: Max Concurrent Browsers
+    description: Override maximum simultaneously running built-in browser sessions (OMB_BROWSER_MAX_RUNNING).
+  session_idle_ms:
+    name: Session Idle Timeout (ms)
+    description: Idle session timeout override in milliseconds (OMB_SESSION_IDLE_MS).
+  decision_retention_days:
+    name: Decision Log Retention (days)
+    description: Days to retain approval decision logs, 1 to 3650 (OMB_DECISION_RETENTION_DAYS; default 180).
+  usage_cap_daily_usd:
+    name: Daily Usage Cap (USD)
+    description: Server-wide daily spend cap in estimated USD (OMB_USAGE_CAP_DAILY_USD).
+  usage_cap_monthly_usd:
+    name: Monthly Usage Cap (USD)
+    description: Server-wide monthly spend cap in estimated USD (OMB_USAGE_CAP_MONTHLY_USD).
+  usage_cap_daily_tokens:
+    name: Daily Usage Cap (Tokens)
+    description: Server-wide daily token cap (OMB_USAGE_CAP_DAILY_TOKENS).
+  usage_cap_monthly_tokens:
+    name: Monthly Usage Cap (Tokens)
+    description: Server-wide monthly token cap (OMB_USAGE_CAP_MONTHLY_TOKENS).
+  usage_cap_stops:
+    name: Usage Cap Scope
+    description: What stops when a usage cap is reached (default, unattended, or everything).
+  loop_guard:
+    name: Enable Loop Guard
+    description: Warn bots when the same shell command fails identically in a row (OMB_LOOP_GUARD=1).
+  loop_guard_stop_at:
+    name: Loop Guard Stop Count
+    description: Stop interactive turns after N identical failing commands in a row, 2 to 1000 (OMB_LOOP_GUARD_STOP_AT).
+  loop_guard_unattended_stop_at:
+    name: Unattended Loop Guard Stop Count
+    description: Number from 2 to 1000, or off (OMB_LOOP_GUARD_UNATTENDED_STOP_AT; default 20).
+  turn_stall_ms:
+    name: Turn Stall Timeout (ms)
+    description: Stop a silent turn after this many milliseconds (OMB_TURN_STALL_MS; min 60000, default 1200000).
+  tool_stall_ms:
+    name: Tool Stall Timeout (ms)
+    description: Stop a silent turn waiting on a running tool after this many milliseconds (OMB_TOOL_STALL_MS; default 7200000).
+  routine_run_limit_hours:
+    name: Routine Run Limit (hours)
+    description: Default maximum runtime for scheduled routines, 1 to 24 hours (OMB_ROUTINE_RUN_LIMIT_HOURS; default 3).
+  routine_goal_run_limit_hours:
+    name: Room Goal Run Limit (hours)
+    description: Default maximum runtime for room goal runs, 1 to 24 hours (OMB_ROUTINE_GOAL_RUN_LIMIT_HOURS; default 12).
+  routine_failures_before_spacing:
+    name: Routine Failures Before Backoff
+    description: Consecutive failures before spacing out a routine's runs (OMB_ROUTINE_FAILURES_BEFORE_SPACING; default 3).
+  routine_failure_spacing_ms:
+    name: Routine Failure Backoff Initial (ms)
+    description: Initial wait after hitting failure threshold in ms (OMB_ROUTINE_FAILURE_SPACING_MS; default 3600000).
+  routine_failure_spacing_max_ms:
+    name: Routine Failure Backoff Max (ms)
+    description: Maximum wait between spaced-out failed routine runs in ms (OMB_ROUTINE_FAILURE_SPACING_MAX_MS; default 14400000).
+  startup_routine_gap_ms:
+    name: Startup Routine Gap (ms)
+    description: Minimum gap between restarts before startup routines run again, 0 runs every start (OMB_STARTUP_ROUTINE_GAP_MS; default 1800000).
+  unattended_turn_max_ms:
+    name: Unattended Turn Max Duration (ms)
+    description: Maximum ms for an unattended turn, or off (OMB_UNATTENDED_TURN_MAX_MS; default 14400000).
+  unattended_turn_max_requests:
+    name: Unattended Turn Max AI Requests
+    description: Maximum AI requests for an unattended turn, or off (OMB_UNATTENDED_TURN_MAX_REQUESTS; default 400).
+  unattended_turn_max_denials:
+    name: Unattended Turn Max Denials
+    description: Maximum denied/unanswered permission requests for an unattended turn, or off (OMB_UNATTENDED_TURN_MAX_DENIALS; default 5).
+  handoff_max_failures:
+    name: Handoff Max Consecutive Failures
+    description: Consecutive failed delegated tasks before stopping an unattended request (OMB_HANDOFF_MAX_FAILURES; default 5).
+  handoff_max_turns:
+    name: Handoff Max Total Turns
+    description: Total delegated turns allowed for one unattended request (OMB_HANDOFF_MAX_TURNS; default 300).
+  chief_incident_turns_per_hour:
+    name: Chief Incident Turns Per Hour
+    description: Maximum incident-handling turns per hour for Chief of Staff (OMB_CHIEF_INCIDENT_TURNS_PER_HOUR; default 6).
+  update_channel:
+    name: Update Check Channel
+    description: Channel queried by Check for updates in the UI (stable or newest).
+  quota_switch:
+    name: Automatic Quota Switch
+    description: Automatically switch to configured backup AI on usage limits (set false for OMB_QUOTA_SWITCH=0).
+  ai_checks:
+    name: Background AI Health Checks
+    description: Allow startup probe messages to pick a working default engine (set false for OMB_AI_CHECKS=0).
+  off_the_grid:
+    name: Off The Grid
+    description: Disable all outbound telemetry and check-in reporting (OMB_OFF_THE_GRID=1).
+  telemetry:
+    name: Share Usage Telemetry
+    description: Allow anonymous UI usage analytics (set false for OMB_TELEMETRY=0).
+  daily_checkin:
+    name: Daily Check-In
+    description: Allow anonymous once-per-day server check-in ping (set false for OMB_DAILY_CHECKIN=0).
+  disable_announcements:
+    name: Disable Project Announcements
+    description: Stop fetching announcements from GitHub (OMB_DISABLE_ANNOUNCEMENTS=1).
+  disable_model_manifest_fetch:
+    name: Disable Model Manifest Fetch
+    description: Stop hourly model list fetches from GitHub (OMB_DISABLE_MODEL_MANIFEST_FETCH=1).
+  agents_tool_bridge:
+    name: Agents Tool Bridge
+    description: Override features.agentsToolBridge (default, on, or off).
+  acp_plan_lines:
+    name: ACP Plan Lines
+    description: Override features.acpPlanLines (default, on, or off).
+  phone_push:
+    name: Phone Push Relay
+    description: Override features.phonePush (default, on, or off).
+  TZ:
+    name: Timezone
+    description: Container timezone (e.g. Europe/Rome, America/New_York).
+  PUID:
+    name: User ID (PUID)
+    description: Optional non-zero UID for the maus user owning /config/.openmausbot. UID 0 is ignored for safety.
+  PGID:
+    name: Group ID (PGID)
+    description: Optional non-zero GID for the maus group owning /config/.openmausbot. GID 0 is ignored for safety.
+  env_vars:
+    name: Custom Environment Variables
+    description: Additional KEY/VALUE environment variables passed to OpenMausBot (supports !secret references).
+network:
+  8080/tcp: Web UI, API & Webhooks reverse proxy (Nginx edge)
+  8801/tcp: Dedicated webhook-only port (opt-in; exposes only /hooks/* and /health)
+  8799/tcp: Direct harness port (opt-in; private LAN only when lan_access is enabled)

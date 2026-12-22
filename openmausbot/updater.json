@@ -1,0 +1,10 @@
+{
+  "github_beta": false,
+  "github_fulltag": false,
+  "last_update": "2026-12-22",
+  "repository": "Edevige/hassio-addons2",
+  "slug": "openmausbot",
+  "source": "github",
+  "upstream_repo": "milind-soni/OpenMausBot",
+  "upstream_version": "0.1.213"
+}
