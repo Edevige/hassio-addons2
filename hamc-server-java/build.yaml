@@ -1,8 +1,4 @@
-{
-  "build_from":
-    {
-      "amd64": "itzg/minecraft-server:java17",
-      "aarch64": "itzg/minecraft-server:java17",
-      "armv7": "itzg/minecraft-server:java17",
-    },
-}
+build_from:
+  amd64: itzg/minecraft-server:stable
+  aarch64: itzg/minecraft-server:stable
+  armv7: itzg/minecraft-server:java17

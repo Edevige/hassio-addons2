@@ -1,0 +1,270 @@
+configuration:
+  EULA:
+    name: Accept Minecraft EULA
+    description: Must be enabled to start the server. By enabling this option, you agree to the Mojang/Microsoft Minecraft EULA (https://www.minecraft.net/eula).
+  TYPE:
+    name: Server Type / Modpack Platform
+    description: Server software or modpack platform to run (for example, VANILLA, PAPER, FABRIC, FORGE, NEOFORGE, AUTO_CURSEFORGE, or MODRINTH).
+  VERSION:
+    name: Minecraft Version
+    description: Minecraft version to install (for example, LATEST, SNAPSHOT, or a specific version such as 1.21.4).
+  SERVER_NAME:
+    name: Server Name
+    description: Display name written to server-name in server.properties.
+  MOTD:
+    name: Message of the Day (MOTD)
+    description: Server description shown below the server name in the Minecraft client. Supports formatting codes and %VAR% placeholders.
+  ICON:
+    name: Server Icon
+    description: Optional URL or container path to an image automatically scaled to a 64x64 server-icon.png.
+  OVERRIDE_ICON:
+    name: Override Existing Icon
+    description: Overwrite an existing /data/server-icon.png on startup when ICON is set.
+  LEVEL:
+    name: World / Level Name
+    description: World save directory name inside /data (maps to level-name in server.properties).
+  LEVEL_TYPE:
+    name: Level Type
+    description: Optional world generator type (for example, minecraft:normal, minecraft:flat, minecraft:large_biomes, or minecraft:amplified).
+  SEED:
+    name: World Seed
+    description: Optional seed used when generating a new world (maps to level-seed).
+  MODE:
+    name: Default Game Mode
+    description: Default game mode assigned to players (survival, creative, adventure, or spectator).
+  FORCE_GAMEMODE:
+    name: Force Game Mode
+    description: Force players to join in the default game mode every time they connect.
+  DIFFICULTY:
+    name: Difficulty
+    description: World difficulty level (peaceful, easy, normal, or hard).
+  HARDCORE:
+    name: Hardcore Mode
+    description: Enable hardcore mode (locks difficulty to hard and switches players to spectator on death).
+  PVP:
+    name: Enable PvP
+    description: Allow players to damage each other.
+  MAX_PLAYERS:
+    name: Max Players
+    description: Maximum number of concurrent players allowed on the server.
+  VIEW_DISTANCE:
+    name: View Distance (Chunks)
+    description: Number of chunks sent to clients in each direction (2-32). Higher values increase CPU and memory usage.
+  SIMULATION_DISTANCE:
+    name: Simulation Distance (Chunks)
+    description: Optional tick simulation distance in chunks around players (3-32).
+  SPAWN_PROTECTION:
+    name: Spawn Protection Radius
+    description: Radius around world spawn where non-op players cannot break or place blocks (0 disables protection).
+  MAX_WORLD_SIZE:
+    name: Max World Size
+    description: Optional maximum radius of the world border in blocks (1-29999984).
+  MAX_BUILD_HEIGHT:
+    name: Max Build Height (Legacy)
+    description: Optional legacy maximum build height for Minecraft versions prior to 1.17 (64-320).
+  MAX_TICK_TIME:
+    name: Max Tick Time (ms)
+    description: Optional watchdog timeout per tick in milliseconds (-1 disables the watchdog, useful for heavy modpacks).
+  PLAYER_IDLE_TIMEOUT:
+    name: Player Idle Timeout (Minutes)
+    description: Optional idle duration in minutes before kicking AFK players (0 disables).
+  ALLOW_NETHER:
+    name: Allow Nether
+    description: Allow players to travel to the Nether dimension.
+  ALLOW_FLIGHT:
+    name: Allow Flight
+    description: Allow survival players to fly using mods/elytra helpers without being kicked.
+  GENERATE_STRUCTURES:
+    name: Generate Structures
+    description: Optional toggle for generating villages, temples, and other structures in new chunks.
+  SPAWN_ANIMALS:
+    name: Spawn Animals
+    description: Optional toggle for spawning passive animals.
+  SPAWN_MONSTERS:
+    name: Spawn Monsters
+    description: Optional toggle for spawning hostile monsters.
+  SPAWN_NPCS:
+    name: Spawn NPCs / Villagers
+    description: Optional toggle for spawning villagers.
+  ONLINE_MODE:
+    name: Online Mode (Mojang Authentication)
+    description: Verify connecting players with Mojang/Microsoft authentication servers. Keep enabled for security unless running behind a trusted authenticating proxy.
+  ENFORCE_SECURE_PROFILE:
+    name: Enforce Secure Profile
+    description: Optional toggle requiring clients to have Mojang-signed public keys for chat.
+  ENABLE_COMMAND_BLOCK:
+    name: Enable Command Blocks
+    description: Allow command blocks to execute commands in the world.
+  ANNOUNCE_PLAYER_ACHIEVEMENTS:
+    name: Announce Player Achievements (Legacy)
+    description: Optional legacy setting for Minecraft versions prior to 1.12 to broadcast player achievements to chat.
+  OVERRIDE_SERVER_PROPERTIES:
+    name: Override server.properties on Start
+    description: Regenerate/update server.properties from add-on options on every startup. Set to false to manage /data/server.properties manually.
+  ENABLE_WHITELIST:
+    name: Enable Whitelist
+    description: Restrict server access to players listed in whitelist.json.
+  ENFORCE_WHITELIST:
+    name: Enforce Whitelist Immediately
+    description: Kick online players who are removed from the whitelist when the whitelist is reloaded.
+  WHITELIST:
+    name: Whitelist Players
+    description: Optional comma-separated list of Minecraft Java usernames or UUIDs to add to whitelist.json.
+  EXISTING_WHITELIST_FILE:
+    name: Existing Whitelist Behavior
+    description: How to handle an existing whitelist.json on startup (SKIP, SYNCHRONIZE, MERGE, or SYNC_FILE_MERGE_LIST).
+  OPS:
+    name: Operator (Admin) Players
+    description: Optional comma-separated list of Minecraft Java usernames or UUIDs granted operator permissions.
+  EXISTING_OPS_FILE:
+    name: Existing Ops Behavior
+    description: How to handle an existing ops.json on startup (SKIP, SYNCHRONIZE, MERGE, or SYNC_FILE_MERGE_LIST).
+  OP_PERMISSION_LEVEL:
+    name: Op Permission Level
+    description: Optional default permission level for operators (1-4).
+  RESOURCE_PACK:
+    name: Resource Pack URL
+    description: Optional HTTP/HTTPS URL to a custom server resource pack ZIP downloaded by players.
+  RESOURCE_PACK_SHA1:
+    name: Resource Pack SHA-1
+    description: Optional SHA-1 checksum for validating the custom resource pack.
+  RESOURCE_PACK_ENFORCE:
+    name: Enforce Resource Pack
+    description: Disconnect players who decline the custom server resource pack.
+  MEMORY:
+    name: Java Heap Memory
+    description: Sets both initial and maximum JVM heap size (for example, 2G, 4096M, or 75%). Leave extra RAM headroom for OS and non-heap usage.
+  INIT_MEMORY:
+    name: Initial Java Heap Memory
+    description: Optional override for initial JVM heap size (-Xms). Leave unset to match MEMORY.
+  MAX_MEMORY:
+    name: Maximum Java Heap Memory
+    description: Optional override for maximum JVM heap size (-Xmx). Leave unset to match MEMORY.
+  USE_AIKAR_FLAGS:
+    name: Use Aikar's GC Flags
+    description: Enable Aikar's tuned G1GC flags for better garbage collection performance.
+  USE_MEOWICE_FLAGS:
+    name: Use MeowIce's GC Flags
+    description: Enable MeowIce's updated JVM flags optimized for Java 17 and newer.
+  USE_SIMD_FLAGS:
+    name: Use SIMD Flags
+    description: Optional flag enabling JVM SIMD vector optimizations where supported.
+  JVM_OPTS:
+    name: Extra JVM Options
+    description: Optional space-delimited general JVM arguments (for example, -Dprop=value).
+  JVM_XX_OPTS:
+    name: Extra JVM -XX Options
+    description: Optional space-delimited -XX JVM options (placed before -X options).
+  JVM_DD_OPTS:
+    name: JVM System Properties (-D)
+    description: Optional comma-separated name=value (or name:value) pairs passed as -D system properties.
+  EXTRA_ARGS:
+    name: Extra Server Arguments
+    description: Optional extra arguments appended after the server jar filename.
+  CF_API_KEY:
+    name: CurseForge API Key
+    description: Optional CurseForge API key. Java 17+ images include a built-in key; set this only if required (for example, on Java 8 images or personal API quotas).
+  CF_PAGE_URL:
+    name: CurseForge Modpack Page URL
+    description: Optional CurseForge modpack or specific file URL for TYPE=AUTO_CURSEFORGE.
+  CF_SLUG:
+    name: CurseForge Modpack Slug
+    description: Optional CurseForge modpack slug (for example, all-the-mods-10) for TYPE=AUTO_CURSEFORGE.
+  CF_FILE_ID:
+    name: CurseForge File ID
+    description: Optional numerical CurseForge file ID to pin a specific modpack release.
+  CF_FILENAME_MATCHER:
+    name: CurseForge Filename Matcher
+    description: Optional substring or /regex/ pattern to match a specific CurseForge modpack file.
+  CF_EXCLUDE_MODS:
+    name: CurseForge Excluded Mods
+    description: Optional comma- or space-separated list of CurseForge project slugs or IDs to exclude.
+  CF_FORCE_INCLUDE_MODS:
+    name: CurseForge Force-Included Mods
+    description: Optional comma- or space-separated list of CurseForge project slugs or IDs to force-include.
+  MODRINTH_MODPACK:
+    name: Modrinth Modpack
+    description: Optional Modrinth project slug, ID, page URL, .mrpack URL, or local container path for TYPE=MODRINTH.
+  MODRINTH_LOADER:
+    name: Modrinth Mod Loader
+    description: Optional mod loader filter for Modrinth modpacks (forge, fabric, quilt, or neoforge).
+  MODRINTH_VERSION:
+    name: Modrinth Modpack Version
+    description: Optional specific Modrinth version ID or version number.
+  MODRINTH_PROJECTS:
+    name: Modrinth Projects (Mods/Plugins)
+    description: Optional comma- or newline-delimited list of Modrinth mods, plugins, or datapacks to auto-download.
+  MODRINTH_DOWNLOAD_DEPENDENCIES:
+    name: Modrinth Dependency Mode
+    description: Optional dependency resolution mode for MODRINTH_PROJECTS (none, required, or optional).
+  FTB_MODPACK_ID:
+    name: FTB Modpack ID
+    description: Optional Feed The Beast modpack ID for TYPE=FTBA.
+  FTB_MODPACK_VERSION_ID:
+    name: FTB Modpack Version ID
+    description: Optional Feed The Beast modpack version ID for TYPE=FTBA.
+  SPIGET_RESOURCES:
+    name: Spiget Resource IDs
+    description: Optional comma-separated SpigotMC resource IDs to download automatically for Spigot/Paper servers.
+  CUSTOM_SERVER:
+    name: Custom Server Jar / URL
+    description: Optional URL or container path to a custom server JAR for TYPE=CUSTOM.
+  ENABLE_RCON:
+    name: Enable RCON
+    description: Enable RCON remote console support (recommended for graceful shutdown and rcon-cli). Set a strong RCON_PASSWORD before mapping port 25575.
+  RCON_PASSWORD:
+    name: RCON Password
+    description: Password for RCON access. Leave empty to let itzg generate a random password per start. Always use a strong password before exposing port 25575/tcp.
+  BROADCAST_RCON_TO_OPS:
+    name: Broadcast RCON to Ops
+    description: Optional toggle to broadcast executed RCON commands to online operators.
+  ENABLE_QUERY:
+    name: Enable Query Protocol
+    description: Optional toggle enabling GameSpy4 UDP query support (enable port 25565/udp when true).
+  ENABLE_AUTOPAUSE:
+    name: Enable Auto-Pause
+    description: Pause the JVM process when no players are connected. Incompatible with ENABLE_AUTOSTOP (if both are enabled, Auto-Stop is automatically disabled).
+  AUTOPAUSE_TIMEOUT_EST:
+    name: Auto-Pause Timeout After Disconnect (s)
+    description: Seconds after the last player disconnects before pausing the server (default 3600).
+  AUTOPAUSE_TIMEOUT_INIT:
+    name: Auto-Pause Initial Timeout (s)
+    description: Seconds after server startup with no connections before pausing (default 600).
+  AUTOPAUSE_KNOCK_INTERFACE:
+    name: Auto-Pause Knock Interface
+    description: Optional network interface passed to knockd for Auto-Pause wake-up (default eth0).
+  ENABLE_AUTOSTOP:
+    name: Enable Auto-Stop
+    description: Stop the server process when idle. Incompatible with ENABLE_AUTOPAUSE.
+  AUTOSTOP_TIMEOUT_EST:
+    name: Auto-Stop Timeout After Disconnect (s)
+    description: Seconds after the last player disconnects before stopping the server (default 3600).
+  AUTOSTOP_TIMEOUT_INIT:
+    name: Auto-Stop Initial Timeout (s)
+    description: Seconds after server startup with no connections before stopping (default 1800).
+  STOP_DURATION:
+    name: Graceful Stop Timeout (s)
+    description: Seconds to wait for the server to save and exit gracefully after sending the stop command.
+  STOP_SERVER_ANNOUNCE_DELAY:
+    name: Stop Announcement Delay (s)
+    description: Optional delay in seconds after announcing shutdown before stopping the server.
+  DISABLE_HEALTHCHECK:
+    name: Disable Healthcheck
+    description: Optional toggle to disable mc-monitor healthchecks.
+  TZ:
+    name: Timezone
+    description: Optional container timezone (for example, Europe/Rome or UTC).
+  PUID:
+    name: User ID (PUID)
+    description: Optional non-root Linux UID (1-65534) used to run the Minecraft server and own files in /data (defaults to 1000). Use PUID instead of UID (UID is readonly in bash).
+  PGID:
+    name: Group ID (PGID)
+    description: Optional non-root Linux GID (1-65534) used to run the Minecraft server and own files in /data (defaults to 1000). Use PGID instead of GID.
+  env_vars:
+    name: Custom Environment Variables
+    description: Extra itzg/docker-minecraft-server environment variables in alexbelgium format. Do not set UID (use PUID), SKIP_SUDO, LD_PRELOAD/LD_LIBRARY_PATH, BASH_ENV, or duplicate keys already defined as add-on options.
+network:
+  25565/tcp: Minecraft Java Edition Server Port
+  25565/udp: Minecraft Query Port (enable only when ENABLE_QUERY is true)
+  25575/tcp: RCON Remote Console Port (disabled by default; set a strong RCON_PASSWORD before mapping)
+  19132/udp: Optional Bedrock / GeyserMC / Pumpkin UDP Port
