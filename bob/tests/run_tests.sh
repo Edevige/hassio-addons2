@@ -39,6 +39,12 @@ if command -v ruby >/dev/null 2>&1; then
             YAML.load_file(f)
             puts "    OK: #{f}"
         end
+        build_cfg = YAML.load_file(ARGV[1])
+        re = %r{\A([a-zA-Z\-\.:\d{}]+/)*?([\-\w{}]+)/([\-\w{}]+)(:[\.\-\w{}]+)?\z}
+        (build_cfg["build_from"] || {}).each do |arch, img|
+            raise "ERROR: build_from[#{arch}] (#{img}) does not match Supervisor regex" unless img.to_s.match?(re)
+            puts "    OK: build_from[#{arch}]=#{img}"
+        end
     ' "${ADDON_DIR}/config.yaml" "${ADDON_DIR}/build.yaml" "${ADDON_DIR}/translations/en.yaml"
 else
     echo "    SKIP: ruby not installed"
