@@ -1,71 +1,16 @@
 name: HAMC Server Java
-description: Host a Java Minecraft server on Home Assistant
-version: 1.2.2.5
-#image: itzg/minecraft-server:java21
+description: Host a Minecraft Java Edition server on Home Assistant (Vanilla, Paper, Fabric, Forge, NeoForge, CurseForge, Modrinth, and more)
+version: "2.0.0"
 slug: hamc
+url: https://github.com/Edevige/hassio-addons2/tree/main/hamc-server-java
 init: false
-#startup:
-# -exec /start
+startup: application
+boot: auto
+panel_icon: mdi:minecraft
 arch:
   - amd64
   - aarch64
   - armv7
-ports:
-  25565/tcp: "25565"
-  25575/tcp: "25575"
-ports_description:
-  25565/tcp: Minecraft Server Port
-  25575/tcp: RCON Port
-options:
-  VERSION: 1.19.2
-  SERVER_NAME: "EdevigeCraft 2"
-  MOTD: "Bella raga"
-  LEVEL: "World"
-  MODE: survival
-  DIFFICULTY: normal
-  HARDCORE: false
-  MAX_PLAYERS: 10
-  WHITELIST: ""
-  OPS: "Edevige"
-  SPAWN_PROTECTION: 0
-  PVP: true
-  MAX_WORLD_SIZE: 29999984
-  ALLOW_NETHER: true
-  SEED: ""
-  VIEW_DISTANCE: 6
-  ONLINE_MODE: true
-  MEMORY: 5G
-  ANNOUNCE_PLAYER_ACHIEVEMENTS: true
-  ENABLE_COMMAND_BLOCK: false
-  FORCE_GAMEMODE: false
-  MAX_BUILD_HEIGHT: 256
-  TYPE: AUTO_CURSEFORGE
-  RCON_PASSWORD: "test"
-schema:
-  VERSION: str
-  TYPE: list(VANILLA|FABRIC|BUKKIT|SPIGOT|FORGE|PAPER|QUILT|MAGMA|MODRINTH|MAGMA_MAINTAINED|KETTING|MOHIST|CATSERVER|AUTO_CURSEFORGE)
-  SERVER_NAME: str
-  MOTD: str
-  LEVEL: str
-  MODE: list(survival|creative|adventure|spectator)
-  DIFFICULTY: list(peaceful|easy|normal|hard)
-  HARDCORE: bool
-  MAX_PLAYERS: int
-  WHITELIST: str
-  OPS: str
-  SPAWN_PROTECTION: int
-  PVP: bool
-  MAX_WORLD_SIZE: int
-  ALLOW_NETHER: bool
-  SEED: str
-  VIEW_DISTANCE: int
-  ONLINE_MODE: bool
-  MEMORY: str
-  ANNOUNCE_PLAYER_ACHIEVEMENTS: bool
-  ENABLE_COMMAND_BLOCK: bool
-  FORCE_GAMEMODE: bool
-  MAX_BUILD_HEIGHT: int
-  RCON_PASSWORD: password
 map:
   - type: data
     read_only: false
@@ -73,13 +18,141 @@ map:
   - type: addon_config
     read_only: false
     path: /data
-environment:
-  EULA: "TRUE"
-#  MODRINTH_MODPACK: prominence-2-fabric
-#  MODRINTH_LOADER: fabric
-#  MODRINTH_PROJECTS: "emi"
-#  MODRINTH_DOWNLOAD_DEPENDENCIES: "required"
-  MODPACK_PLATFORM: AUTO_CURSEFORGE
-#  CF_SLUG: all-the-mods-8
-  CF_PAGE_URL: https://www.curseforge.com/minecraft/modpacks/all-the-mods-8
-  JVM_OPTS: "-XX:+UseG1GC -XX:+UnlockExperimentalVMOptions -XX:MaxGCPauseMillis=100 -XX:+DisableExplicitGC -XX:+AlwaysPreTouch"
+  - type: share
+    read_only: false
+ports:
+  25565/tcp: 25565
+  25565/udp: null
+  25575/tcp: null
+  19132/udp: null
+ports_description:
+  25565/tcp: Minecraft Java Edition Server Port
+  25565/udp: Minecraft Query Port (enable only when ENABLE_QUERY is true)
+  25575/tcp: RCON Remote Console Port (disabled by default; set a strong RCON_PASSWORD before mapping)
+  19132/udp: Optional Bedrock / GeyserMC / Pumpkin UDP Port
+options:
+  EULA: false
+  TYPE: VANILLA
+  VERSION: LATEST
+  SERVER_NAME: "Minecraft Server"
+  MOTD: "A Minecraft Server powered by Home Assistant"
+  LEVEL: "world"
+  MODE: survival
+  DIFFICULTY: normal
+  HARDCORE: false
+  PVP: true
+  MAX_PLAYERS: 20
+  VIEW_DISTANCE: 10
+  SPAWN_PROTECTION: 0
+  ALLOW_NETHER: true
+  ALLOW_FLIGHT: false
+  ONLINE_MODE: true
+  ENABLE_COMMAND_BLOCK: false
+  FORCE_GAMEMODE: false
+  ENABLE_WHITELIST: false
+  ENABLE_RCON: true
+  MEMORY: "2G"
+  USE_AIKAR_FLAGS: false
+  USE_MEOWICE_FLAGS: false
+  OVERRIDE_SERVER_PROPERTIES: true
+  STOP_DURATION: 60
+  env_vars: []
+schema:
+  # Core & Server Identity
+  EULA: bool
+  TYPE: list(VANILLA|PAPER|PURPUR|FOLIA|PUFFERFISH|LEAF|FABRIC|QUILT|FORGE|NEOFORGE|CLEANROOM|BUKKIT|SPIGOT|SPONGEVANILLA|ARCLIGHT|MAGMA|MAGMA_MAINTAINED|KETTING|MOHIST|YOUER|BANNER|CUSTOM|AUTO_CURSEFORGE|MODRINTH|FTBA|GTNH|LIMBO|NANOLIMBO|CANYON|CRUCIBLE|POSEIDON|PUMPKIN)
+  VERSION: str
+  SERVER_NAME: str
+  MOTD: str
+  ICON: str?
+  OVERRIDE_ICON: bool?
+  # World & Gameplay (server.properties)
+  LEVEL: str
+  LEVEL_TYPE: str?
+  SEED: str?
+  MODE: list(survival|creative|adventure|spectator)
+  FORCE_GAMEMODE: bool
+  DIFFICULTY: list(peaceful|easy|normal|hard)
+  HARDCORE: bool
+  PVP: bool
+  MAX_PLAYERS: int(1,)
+  VIEW_DISTANCE: int(2,32)
+  SIMULATION_DISTANCE: int(3,32)?
+  SPAWN_PROTECTION: int(0,)
+  MAX_WORLD_SIZE: int(1,29999984)?
+  MAX_BUILD_HEIGHT: int(64,320)?
+  MAX_TICK_TIME: int(-1,)?
+  PLAYER_IDLE_TIMEOUT: int(0,)?
+  ALLOW_NETHER: bool
+  ALLOW_FLIGHT: bool
+  GENERATE_STRUCTURES: bool?
+  SPAWN_ANIMALS: bool?
+  SPAWN_MONSTERS: bool?
+  SPAWN_NPCS: bool?
+  ONLINE_MODE: bool
+  ENFORCE_SECURE_PROFILE: bool?
+  ENABLE_COMMAND_BLOCK: bool
+  ANNOUNCE_PLAYER_ACHIEVEMENTS: bool?
+  OVERRIDE_SERVER_PROPERTIES: bool
+  # Players, Whitelist & Ops
+  ENABLE_WHITELIST: bool
+  ENFORCE_WHITELIST: bool?
+  WHITELIST: str?
+  EXISTING_WHITELIST_FILE: list(SKIP|SYNCHRONIZE|MERGE|SYNC_FILE_MERGE_LIST)?
+  OPS: str?
+  EXISTING_OPS_FILE: list(SKIP|SYNCHRONIZE|MERGE|SYNC_FILE_MERGE_LIST)?
+  OP_PERMISSION_LEVEL: int(1,4)?
+  # Resource Pack
+  RESOURCE_PACK: str?
+  RESOURCE_PACK_SHA1: str?
+  RESOURCE_PACK_ENFORCE: bool?
+  # JVM, Memory & Performance
+  MEMORY: str
+  INIT_MEMORY: str?
+  MAX_MEMORY: str?
+  USE_AIKAR_FLAGS: bool
+  USE_MEOWICE_FLAGS: bool
+  USE_SIMD_FLAGS: bool?
+  JVM_OPTS: str?
+  JVM_XX_OPTS: str?
+  JVM_DD_OPTS: str?
+  EXTRA_ARGS: str?
+  # Modpacks, Mods & Plugins
+  CF_API_KEY: password?
+  CF_PAGE_URL: str?
+  CF_SLUG: str?
+  CF_FILE_ID: str?
+  CF_FILENAME_MATCHER: str?
+  CF_EXCLUDE_MODS: str?
+  CF_FORCE_INCLUDE_MODS: str?
+  MODRINTH_MODPACK: str?
+  MODRINTH_LOADER: list(forge|fabric|quilt|neoforge)?
+  MODRINTH_VERSION: str?
+  MODRINTH_PROJECTS: str?
+  MODRINTH_DOWNLOAD_DEPENDENCIES: list(none|required|optional)?
+  FTB_MODPACK_ID: str?
+  FTB_MODPACK_VERSION_ID: str?
+  SPIGET_RESOURCES: str?
+  CUSTOM_SERVER: str?
+  # RCON, Query, Auto-Pause, Auto-Stop & Lifecycle
+  ENABLE_RCON: bool
+  RCON_PASSWORD: password?
+  BROADCAST_RCON_TO_OPS: bool?
+  ENABLE_QUERY: bool?
+  ENABLE_AUTOPAUSE: bool?
+  AUTOPAUSE_TIMEOUT_EST: int(1,)?
+  AUTOPAUSE_TIMEOUT_INIT: int(1,)?
+  AUTOPAUSE_KNOCK_INTERFACE: str?
+  ENABLE_AUTOSTOP: bool?
+  AUTOSTOP_TIMEOUT_EST: int(1,)?
+  AUTOSTOP_TIMEOUT_INIT: int(1,)?
+  STOP_DURATION: int(5,600)
+  STOP_SERVER_ANNOUNCE_DELAY: int(0,300)?
+  DISABLE_HEALTHCHECK: bool?
+  # System & Custom Environment
+  TZ: str?
+  PUID: int(1,65534)?
+  PGID: int(1,65534)?
+  env_vars:
+    - name: match(^[A-Za-z_][A-Za-z0-9_]*$)
+      value: str?

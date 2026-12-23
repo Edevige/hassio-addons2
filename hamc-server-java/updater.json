@@ -1,0 +1,10 @@
+{
+  "github_beta": false,
+  "github_fulltag": false,
+  "last_update": "2026-12-23",
+  "repository": "Edevige/hassio-addons2",
+  "slug": "hamc",
+  "source": "github",
+  "upstream_repo": "itzg/docker-minecraft-server",
+  "upstream_version": "2026.12.1"
+}
