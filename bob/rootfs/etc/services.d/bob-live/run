@@ -1,0 +1,29 @@
+#!/usr/bin/with-contenv bashio
+# shellcheck shell=bash
+set -euo pipefail
+
+if [[ -r /run/bob-env/runtime.env ]]; then
+    # shellcheck disable=SC1091
+    . /run/bob-env/runtime.env
+fi
+
+if [[ "${BOB_ENABLE_LIVE_PREVIEW:-false}" != "true" ]]; then
+    bashio::log.info "bob-live is disabled (enable_live_preview=false); skipping."
+    exit 0
+fi
+
+# Strip Supervisor tokens and raw secret options before starting bob-live
+unset SUPERVISOR_TOKEN HASSIO_TOKEN mcp_api_key BOB_MCP_API_KEY
+
+bashio::log.info "Starting bob-live for ${BOB_LIVE_SCRIPT} on 127.0.0.1:${BOB_LIVE_INTERNAL_PORT} (cwd=${BOB_WORK_DIR})..."
+exec /usr/sbin/gosu bob /usr/bin/env \
+    HOME=/config/home \
+    USER=bob \
+    BOB=/usr/local/bin/bob \
+    PYTHONUNBUFFERED=1 \
+    /usr/bin/tini -s -- \
+    /usr/bin/python3 /usr/local/lib/bob/bob-live.py \
+    "$BOB_LIVE_SCRIPT" \
+    --cwd "$BOB_WORK_DIR" \
+    --port "$BOB_LIVE_INTERNAL_PORT" \
+    --no-open

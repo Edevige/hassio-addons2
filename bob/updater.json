@@ -1,0 +1,10 @@
+{
+  "github_beta": false,
+  "github_fulltag": false,
+  "last_update": "2026-12-23",
+  "repository": "Edevige/hassio-addons2",
+  "slug": "bob",
+  "source": "github",
+  "upstream_repo": "Bndrwe/bob",
+  "upstream_version": "1.1.1"
+}

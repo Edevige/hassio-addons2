@@ -1,0 +1,44 @@
+#!/usr/bin/with-contenv bashio
+# shellcheck shell=bash
+set -euo pipefail
+
+if [[ -r /run/bob-env/runtime.env ]]; then
+    # shellcheck disable=SC1091
+    . /run/bob-env/runtime.env
+fi
+
+if [[ "${BOB_ENABLE_LIVE_PREVIEW:-false}" == "true" ]]; then
+    live_ready=false
+    for _ in $(seq 1 30); do
+        if curl -sf --max-time 2 "http://127.0.0.1:${BOB_LIVE_INTERNAL_PORT:-18420}/state" >/dev/null 2>&1; then
+            live_ready=true
+            break
+        fi
+        sleep 1
+    done
+    if [[ "$live_ready" != "true" ]]; then
+        bashio::log.warning "bob-live did not respond within 30s; starting Nginx anyway."
+    fi
+fi
+
+if [[ "${BOB_ENABLE_MCP:-false}" == "true" ]]; then
+    mcp_ready=false
+    for _ in $(seq 1 30); do
+        if curl -sf --max-time 2 "http://127.0.0.1:${BOB_MCP_INTERNAL_PORT:-18421}/health" 2>/dev/null | grep -q bob-mcp; then
+            mcp_ready=true
+            break
+        fi
+        sleep 1
+    done
+    if [[ "$mcp_ready" != "true" ]]; then
+        bashio::log.warning "bob-mcp did not respond within 30s; starting Nginx anyway."
+    fi
+fi
+
+if [[ ! -f /etc/nginx/servers/bob.conf ]]; then
+    bashio::log.fatal "Nginx config /etc/nginx/servers/bob.conf is missing (30-nginx_config.sh likely failed). Refusing to start Nginx."
+    exit 0
+fi
+
+bashio::log.info "Starting Nginx proxy (ingress=8099, live=8420, mcp=8421)..."
+exec nginx

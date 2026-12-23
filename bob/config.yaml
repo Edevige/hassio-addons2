@@ -1,0 +1,60 @@
+name: Bob
+description: 3D modeling, lighting, and rendering engine for AI agents with Live 3D Preview and MCP server
+version: "1.1.1"
+slug: bob
+url: https://github.com/Edevige/hassio-addons2/tree/main/bob
+arch:
+  - amd64
+  - aarch64
+init: false
+startup: application
+boot: auto
+ingress: true
+ingress_port: 8099
+ingress_entry: /
+panel_icon: mdi:cube-outline
+panel_title: Bob 3D
+webui: "[PROTO:ssl]://[HOST]:[PORT:8420]"
+map:
+  - addon_config:rw
+  - share:rw
+  - media:rw
+  - ssl:ro
+ports:
+  8420/tcp: null
+  8421/tcp: 8421
+ports_description:
+  8420/tcp: Live 3D Preview Web UI (optional direct LAN access; Ingress is enabled by default)
+  8421/tcp: MCP server HTTP/SSE endpoint (/mcp, /sse, /health; API key required)
+options:
+  enable_live_preview: true
+  live_script: scene.pipe
+  work_dir: /config/workspace
+  seed_examples: true
+  enable_mcp: true
+  live_internal_port: 18420
+  mcp_internal_port: 18421
+  ssl: false
+  certfile: fullchain.pem
+  keyfile: privkey.pem
+  env_vars: []
+schema:
+  enable_live_preview: bool
+  live_script: str
+  work_dir: str
+  seed_examples: bool
+  enable_mcp: bool
+  mcp_api_key: password?
+  mcp_allowed_origins: str?
+  mcp_timeout: int(10,7200)?
+  live_internal_port: int(1024,65535)
+  mcp_internal_port: int(1024,65535)
+  ssl: bool
+  certfile: str
+  keyfile: str
+  TZ: str?
+  PUID: int?
+  PGID: int?
+  env_vars:
+    - name: match(^[A-Za-z_][A-Za-z0-9_]*$)
+      value: str?

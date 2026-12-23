@@ -1,0 +1,55 @@
+configuration:
+  enable_live_preview:
+    name: Enable Live 3D Preview
+    description: Start the bob-live WebGL2 viewer and auto-rebuilder for Home Assistant Ingress and port 8420.
+  live_script:
+    name: Live Preview Script
+    description: Path to the .pipe script watched by bob-live (relative to work_dir, or an absolute path inside /config, /share, or /media). Created from a starter scene if missing.
+  work_dir:
+    name: Working Directory
+    description: Default directory for Bob scripts, exports (.glb, .stl, .obj, .3mf), renders, and textures. Must reside inside /config, /share, or /media.
+  seed_examples:
+    name: Seed Examples and Skills
+    description: Copy upstream Bob example scenes to /config/examples and agent skill docs to /config/skills/bob on first start without overwriting existing files.
+  enable_mcp:
+    name: Enable MCP Server
+    description: Expose Bob's MCP server over Streamable HTTP (/mcp) and legacy HTTP+SSE (/sse, /messages) on port 8421.
+  mcp_api_key:
+    name: MCP API Key
+    description: API key required on /mcp and /sse (Authorization Bearer header or ?api_key= query parameter). Leave empty to auto-generate a strong random key stored in /config/mcp_api_key.txt (root-only, mode 0600). The /health endpoint stays unauthenticated.
+  mcp_allowed_origins:
+    name: MCP Allowed Origins
+    description: Optional comma-separated list of browser Origin values allowed to call MCP endpoints (for example, https://ha.example.com). Requests with any other Origin header are rejected with HTTP 403.
+  mcp_timeout:
+    name: MCP Timeout (seconds)
+    description: Optional override for BOB_MCP_TIMEOUT. Leave unset to preserve Bob's defaults (120s for eval/inspect, 900s for render).
+  live_internal_port:
+    name: Live Preview Internal Port
+    description: Internal loopback port (127.0.0.1) where bob-live listens behind Nginx.
+  mcp_internal_port:
+    name: MCP Internal Port
+    description: Internal loopback port (127.0.0.1) where the MCP HTTP/SSE bridge listens behind Nginx.
+  ssl:
+    name: Enable SSL/TLS
+    description: Enable HTTPS on direct ports 8420 and 8421 using certificates from /ssl. Home Assistant Ingress (8099) remains plain HTTP on the internal network.
+  certfile:
+    name: SSL Certificate File
+    description: Certificate filename inside /ssl used when SSL/TLS is enabled.
+  keyfile:
+    name: SSL Private Key File
+    description: Private key filename inside /ssl used when SSL/TLS is enabled.
+  TZ:
+    name: Timezone
+    description: Optional container timezone (for example, Europe/Rome or UTC).
+  PUID:
+    name: User ID (PUID)
+    description: Optional UID for the non-root bob user that owns workspace files and runs Bob services.
+  PGID:
+    name: Group ID (PGID)
+    description: Optional GID for the non-root bob group.
+  env_vars:
+    name: Custom Environment Variables
+    description: Additional environment variables injected into the container (alexbelgium template format).
+network:
+  8420/tcp: Live 3D Preview Web UI (disabled by default; use Ingress or map a host port to enable)
+  8421/tcp: MCP server HTTP/SSE endpoint (/mcp, /sse, /health; API key required)
