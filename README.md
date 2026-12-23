@@ -15,3 +15,5 @@ My custom Home Assistant add-ons. Templates thanks to [alexbelgium](https://gith
 - [MS-rewards](msrewards/): Automated Microsoft Rewards point collection.
 
 - [OpenMausBot](openmausbot/): Self-hosted OpenMausBot AI agent team server.
+
+- [Bob](bob/): 3D modeling, lighting, and rendering engine for AI agents with Live 3D Preview and MCP server.

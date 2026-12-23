@@ -1,0 +1,43 @@
+#!/usr/bin/with-contenv bashio
+# shellcheck shell=bash
+set -euo pipefail
+
+if [[ -r /run/bob-env/runtime.env ]]; then
+    # shellcheck disable=SC1091
+    . /run/bob-env/runtime.env
+fi
+
+if [[ "${BOB_ENABLE_MCP:-false}" != "true" ]]; then
+    bashio::log.info "bob-mcp is disabled (enable_mcp=false); skipping."
+    exit 0
+fi
+
+if [[ -r /run/bob-env/mcp-secret.env ]]; then
+    # shellcheck disable=SC1091
+    . /run/bob-env/mcp-secret.env
+fi
+
+# Strip Supervisor tokens and raw lowercase HA secret option before exec
+unset SUPERVISOR_TOKEN HASSIO_TOKEN mcp_api_key
+
+export HOME="/config/home"
+export USER="bob"
+export BOB="/usr/local/bin/bob"
+export BOB_MCP_DIR="${BOB_WORK_DIR:-/config/workspace}"
+export BOB_MCP_HTTP_HOST="127.0.0.1"
+export BOB_MCP_HTTP_PORT="${BOB_MCP_INTERNAL_PORT:-18421}"
+export BOB_MCP_SCRIPT="/usr/local/lib/bob/bob-mcp.py"
+export PYTHONUNBUFFERED="1"
+
+if [[ -n "${BOB_MCP_API_KEY:-}" ]]; then
+    export BOB_MCP_API_KEY
+fi
+if [[ -n "${BOB_MCP_TIMEOUT:-}" ]]; then
+    export BOB_MCP_TIMEOUT
+fi
+if [[ -n "${BOB_MCP_ALLOWED_ORIGINS:-}" ]]; then
+    export BOB_MCP_ALLOWED_ORIGINS
+fi
+
+bashio::log.info "Starting bob-mcp HTTP/SSE bridge on 127.0.0.1:${BOB_MCP_HTTP_PORT} (dir=${BOB_MCP_DIR})..."
+exec /usr/sbin/gosu bob /usr/bin/tini -s -- /usr/bin/python3 /usr/local/lib/bob/bob-mcp-http.py
