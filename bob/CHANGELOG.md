@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1.1
+
+- Removed deprecated `bob/build.yaml` and pinned `FROM docker.io/library/debian:bookworm-slim` directly in `bob/Dockerfile` to fix the Home Assistant Supervisor build failure (`groupadd: not found` under Alpine fallback).
+
 ## 1.1.1
 
 - Initial release of the Bob Home Assistant add-on based on `alexbelgium/hassio-addons` templates and `Bndrwe/bob` `v1.1.1` (SHA-256 verified binary and source archive).
