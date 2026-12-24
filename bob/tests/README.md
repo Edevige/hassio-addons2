@@ -21,9 +21,9 @@ KEEP_IMAGE=1 bash bob/tests/run_tests.sh
 ### Static checks (`run_tests.sh`)
 - `bash -n` syntax check on all shell scripts under `bob/rootfs/` (including `cont-init.d` and `services.d/*/run`).
 - Python AST parse check on `bob-mcp-http.py` (without creating `__pycache__`).
-- YAML parse check (when `ruby` is installed) on `config.yaml`, `build.yaml`, and `translations/en.yaml`.
+- YAML parse check (when `ruby` is installed) on `config.yaml` and `translations/en.yaml`.
 - JSON validation on `updater.json` with `jq`.
-- Assertion that `8420/tcp: null` is set by default in `bob/config.yaml`.
+- Assertion that `8420/tcp: null` is set by default in `bob/config.yaml`, deprecated `bob/build.yaml` is absent, and `bob/Dockerfile` pins `FROM docker.io/library/debian:bookworm-slim` (verified with `--build-arg BUILD_FROM=ghcr.io/home-assistant/amd64-base:latest`).
 - PNG dimension check (`logo.png` 512×512, `icon.png` 192×192).
 
 ### Container end-to-end tests (`test_addon.py`)

@@ -39,12 +39,12 @@ if command -v ruby >/dev/null 2>&1; then
             YAML.load_file(f)
             puts "    OK: #{f}"
         end
-    ' "${ADDON_DIR}/config.yaml" "${ADDON_DIR}/build.yaml" "${ADDON_DIR}/translations/en.yaml"
+    ' "${ADDON_DIR}/config.yaml" "${ADDON_DIR}/translations/en.yaml"
 else
     echo "    SKIP: ruby not installed"
 fi
 
-echo "==> [4/6] Checking updater.json and config.yaml defaults"
+echo "==> [4/6] Checking updater.json, config.yaml defaults, and Dockerfile base image"
 jq . "${ADDON_DIR}/updater.json" >/dev/null
 echo "    OK: updater.json"
 grep -Eq '^[[:space:]]*8420/tcp:[[:space:]]*null[[:space:]]*$' "${ADDON_DIR}/config.yaml" || {
@@ -52,6 +52,16 @@ grep -Eq '^[[:space:]]*8420/tcp:[[:space:]]*null[[:space:]]*$' "${ADDON_DIR}/con
     exit 1
 }
 echo "    OK: 8420/tcp: null"
+if [[ -e "${ADDON_DIR}/build.yaml" ]]; then
+    echo "ERROR: deprecated bob/build.yaml must not exist (base image belongs in Dockerfile)" >&2
+    exit 1
+fi
+echo "    OK: bob/build.yaml absent"
+grep -Eq '^FROM docker\.io/library/debian:bookworm-slim$' "${ADDON_DIR}/Dockerfile" || {
+    echo "ERROR: bob/Dockerfile must contain 'FROM docker.io/library/debian:bookworm-slim'" >&2
+    exit 1
+}
+echo "    OK: Dockerfile FROM pinned to docker.io/library/debian:bookworm-slim"
 
 echo "==> [5/6] Checking PNG icon/logo dimensions"
 python3 -c '
@@ -75,6 +85,7 @@ for path, (ew, eh) in expected.items():
 ' "${ADDON_DIR}/logo.png" "${ADDON_DIR}/icon.png"
 
 echo "==> [6/6] Building test Docker image ${IMAGE} and running E2E suite"
-docker build -t "${IMAGE}" "${ADDON_DIR}"
+# Pass a Supervisor-style Alpine BUILD_FROM arg to confirm the Dockerfile ignores it
+docker build --build-arg BUILD_FROM=ghcr.io/home-assistant/amd64-base:latest -t "${IMAGE}" "${ADDON_DIR}"
 
 IMAGE="${IMAGE}" python3 "${SCRIPT_DIR}/test_addon.py" -v

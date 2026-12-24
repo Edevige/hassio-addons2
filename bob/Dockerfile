@@ -4,8 +4,7 @@
 #  hassio-addons templates   #
 #============================#
 
-ARG BUILD_FROM="debian:bookworm-slim"
-FROM ${BUILD_FROM}
+FROM docker.io/library/debian:bookworm-slim
 
 ##################
 # 1 Modify Image #
