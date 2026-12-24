@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1.2
+
+- Fixed `SIGILL` (exit code `132`) on `amd64` hosts/VMs lacking `x86-64-v3` instructions (AVX2/FMA/BMI2) by installing `qemu-user` when native execution is unavailable and wrapping `/usr/local/bin/bob` with runtime auto-detection (native when supported, otherwise `qemu-x86_64 -cpu max`).
+- Logged `exec_mode=native|qemu-x86_64` at startup in `20-bob_init.sh`, with a VM `host` CPU pass-through tip when emulating on `x86_64`.
+
 ## 1.1.1.1
 
 - Removed deprecated `bob/build.yaml` and pinned `FROM docker.io/library/debian:bookworm-slim` directly in `bob/Dockerfile` to fix the Home Assistant Supervisor build failure (`groupadd: not found` under Alpine fallback).

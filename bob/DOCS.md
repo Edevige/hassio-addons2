@@ -134,6 +134,11 @@ bash bob/tests/run_tests.sh
 
 See [tests/README.md](tests/README.md) for what is covered and available environment variables (`KEEP_IMAGE=1`, etc.).
 
-## Architecture Note (`aarch64` / ARM64)
+## Architecture Note (`x86-64-v3` / `aarch64`)
 
-Bob's compiler (Rattle) currently targets x86-64 Linux only. On `amd64` hosts, `bob` runs natively. On `aarch64` hosts (such as Raspberry Pi or Home Assistant Yellow/Green), the add-on automatically runs the verified `bob-linux-x86_64` binary through `qemu-x86_64` (`qemu-user`), matching upstream Bob's installer behavior. Modeling remains fast, while heavy path-traced renders will be slower under emulation.
+Bob's compiler (Rattle) currently targets x86-64 Linux only, and the upstream `v1.1.1` binary requires **`x86-64-v3` (AVX2, FMA, and BMI2)** instructions.
+
+- On `amd64` hosts that expose AVX2/FMA/BMI2, `bob` runs natively.
+- On **`aarch64`** hosts (such as Raspberry Pi or Home Assistant Yellow/Green) **and `amd64` hosts/VMs without AVX2/FMA/BMI2** (e.g., default Proxmox/KVM `kvm64` or `x86-64-v2` virtual CPUs, or older Celeron/Core CPUs), the add-on automatically runs the verified `bob-linux-x86_64` binary through `qemu-x86_64 -cpu max` (`qemu-user`), preventing `SIGILL` (exit code `132`).
+- The `/usr/local/bin/bob` wrapper detects CPU flags at runtime, so if you later enable `host` CPU pass-through in your VM (e.g., Proxmox/KVM) on a physical CPU supporting AVX2/FMA/BMI2, Bob automatically switches to native speed without rebuilding.
+- Modeling remains fast under emulation, while heavy path-traced renders will be slower than native execution.

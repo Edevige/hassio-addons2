@@ -1,6 +1,6 @@
 name: Bob
 description: 3D modeling, lighting, and rendering engine for AI agents with Live 3D Preview and MCP server
-version: "1.1.1.1"
+version: "1.1.1.2"
 slug: bob
 url: https://github.com/Edevige/hassio-addons2/tree/main/bob
 arch:

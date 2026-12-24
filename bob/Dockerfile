@@ -58,6 +58,7 @@ RUN chmod 744 /ha_autoapps.sh && /ha_autoapps.sh "$PACKAGES" && rm /ha_autoapps.
 ARG BOB_VERSION="v1.1.1"
 ARG BOB_BIN_SHA256="ac8e9990103e0cabaada052241586de190082c1b7d0b679f98769a3d685bc47d"
 ARG BOB_SRC_SHA256="ac22e4986b9905271f74a30203b0047b2e2b458a6a7dc3e95f0f391bae3d53d3"
+ARG INSTALL_QEMU="auto"
 RUN set -eu; \
     mkdir -p /usr/local/lib/bob/tools /usr/local/share/bob/skills /usr/local/share/bob/examples /tmp/bob-src; \
     curl -fsSL "https://codeload.github.com/Bndrwe/bob/tar.gz/refs/tags/${BOB_VERSION}" -o /tmp/bob-src.tar.gz; \
@@ -66,18 +67,50 @@ RUN set -eu; \
     cp /tmp/bob-src/dist/bob-linux-x86_64 /usr/local/lib/bob/bob-linux-x86_64; \
     echo "${BOB_BIN_SHA256}  /usr/local/lib/bob/bob-linux-x86_64" | sha256sum -c -; \
     chmod 0755 /usr/local/lib/bob/bob-linux-x86_64; \
-    case "$(uname -m)" in \
-        x86_64|amd64) \
-            ln -sf /usr/local/lib/bob/bob-linux-x86_64 /usr/local/bin/bob \
-            ;; \
-        *) \
-            apt-get update && \
-            apt-get install -yqq --no-install-recommends qemu-user && \
-            rm -rf /var/lib/apt/lists/*; \
-            printf '#!/bin/sh\nexec /usr/bin/qemu-x86_64 /usr/local/lib/bob/bob-linux-x86_64 "$@"\n' > /usr/local/bin/bob; \
-            chmod 0755 /usr/local/bin/bob \
-            ;; \
-    esac; \
+    need_qemu=1; \
+    if [ "${INSTALL_QEMU}" != "always" ]; then \
+        case "$(uname -m)" in \
+            x86_64|amd64) \
+                if grep -m1 "^flags" /proc/cpuinfo 2>/dev/null | grep -qw avx2 && \
+                   grep -m1 "^flags" /proc/cpuinfo 2>/dev/null | grep -qw fma && \
+                   grep -m1 "^flags" /proc/cpuinfo 2>/dev/null | grep -qw bmi2 && \
+                   /usr/local/lib/bob/bob-linux-x86_64 version >/dev/null 2>&1; then \
+                    need_qemu=0; \
+                fi \
+                ;; \
+        esac; \
+    fi; \
+    if [ "${need_qemu}" = "1" ]; then \
+        apt-get update && \
+        apt-get install -yqq --no-install-recommends qemu-user && \
+        rm -rf /var/lib/apt/lists/*; \
+    fi; \
+    printf '%s\n' \
+        '#!/bin/sh' \
+        'set -eu' \
+        'BIN=/usr/local/lib/bob/bob-linux-x86_64' \
+        'use_native=0' \
+        'if [ "${BOB_FORCE_QEMU:-0}" != "1" ]; then' \
+        '    case "$(uname -m)" in' \
+        '        x86_64|amd64)' \
+        '            if grep -m1 "^flags" /proc/cpuinfo 2>/dev/null | grep -qw avx2 && \' \
+        '               grep -m1 "^flags" /proc/cpuinfo 2>/dev/null | grep -qw fma && \' \
+        '               grep -m1 "^flags" /proc/cpuinfo 2>/dev/null | grep -qw bmi2; then' \
+        '                use_native=1' \
+        '            fi' \
+        '            ;;' \
+        '    esac' \
+        'fi' \
+        'if [ "$use_native" = "1" ]; then' \
+        '    exec "$BIN" "$@"' \
+        'fi' \
+        'if [ -x /usr/bin/qemu-x86_64 ]; then' \
+        '    exec /usr/bin/qemu-x86_64 -cpu max "$BIN" "$@"' \
+        'fi' \
+        'echo "bob: host CPU lacks AVX2/FMA/BMI2 (x86-64-v3) and qemu-x86_64 is not installed" >&2' \
+        'exit 132' \
+        > /usr/local/bin/bob; \
+    chmod 0755 /usr/local/bin/bob; \
     cp /tmp/bob-src/tools/mcp/bob-mcp.py /usr/local/lib/bob/bob-mcp.py; \
     cp /tmp/bob-src/tools/live/bob-live.py /usr/local/lib/bob/bob-live.py; \
     cp /tmp/bob-src/tools/live/bob-live.html /usr/local/lib/bob/bob-live.html; \
@@ -122,7 +155,7 @@ ARG BUILD_NAME
 ARG BUILD_REF
 ARG BUILD_REPOSITORY
 ARG BUILD_VERSION
-ENV BUILD_VERSION="${BUILD_VERSION:-1.1.1.1}"
+ENV BUILD_VERSION="${BUILD_VERSION:-1.1.1.2}"
 LABEL \
     io.hass.name="${BUILD_NAME}" \
     io.hass.description="${BUILD_DESCRIPTION}" \

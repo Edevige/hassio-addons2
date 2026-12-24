@@ -262,5 +262,23 @@ if [[ -n "$bob_opt_mcp_api_key" ]]; then
     bashio::log.info "MCP authentication enabled."
 fi
 
+bob_arch="$(uname -m)"
+bob_exec_mode="qemu-x86_64"
+if [[ "${BOB_FORCE_QEMU:-0}" != "1" ]]; then
+    case "$bob_arch" in
+        x86_64|amd64)
+            if grep -m1 "^flags" /proc/cpuinfo 2>/dev/null | grep -qw avx2 \
+                && grep -m1 "^flags" /proc/cpuinfo 2>/dev/null | grep -qw fma \
+                && grep -m1 "^flags" /proc/cpuinfo 2>/dev/null | grep -qw bmi2; then
+                bob_exec_mode="native"
+            fi
+            ;;
+    esac
+fi
+
+if [[ "$bob_exec_mode" == "qemu-x86_64" && ( "$bob_arch" == "x86_64" || "$bob_arch" == "amd64" ) ]]; then
+    bashio::log.info "Running Bob via qemu-x86_64 emulation (CPU lacks AVX2/FMA/BMI2). On a VM (e.g. Proxmox/KVM), switching CPU type to 'host' enables native speed if supported."
+fi
+
 bob_ver="$(/usr/local/bin/bob version 2>/dev/null | head -n 1 || echo 'unknown')"
-bashio::log.info "Bob initialized (${bob_ver}) | arch=$(uname -m) | work_dir=${bob_opt_work_dir} | live_preview=${bob_opt_live} | mcp=${bob_opt_mcp}"
+bashio::log.info "Bob initialized (${bob_ver}) | arch=${bob_arch} | exec_mode=${bob_exec_mode} | work_dir=${bob_opt_work_dir} | live_preview=${bob_opt_live} | mcp=${bob_opt_mcp}"
